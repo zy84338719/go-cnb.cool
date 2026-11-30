@@ -97,21 +97,6 @@ type ErrorswebError struct {
 	Errmsg string `json:"errmsg"`
 }
 
-type CommitStatus struct {
-	// Context 提交状态上下文标识符。Commit status context identifier.
-	Context string `json:"context"`
-	// CreatedAt 创建时间。Created at.
-	CreatedAt string `json:"created_at"`
-	// Description 提交状态描述信息。Commit status description.
-	Description string `json:"description"`
-	// State 提交状态。枚举值：`pending`,`success`,`failure`,`error`,`skip`
-	State string `json:"state"`
-	// TargetUrl 提交状态详情链接。Commit status details link.
-	TargetUrl string `json:"target_url"`
-	// UpdatedAt 更新时间。Updated at.
-	UpdatedAt string `json:"updated_at"`
-}
-
 type SceneReaction struct {
 	// Count 该表情的数量。Reaction count.
 	Count int `json:"count"`
@@ -123,7 +108,7 @@ type SceneReaction struct {
 	TopUsers []UserInfo `json:"top_users"`
 }
 
-type GitInternalAppVcsServiceBffApiCommitStatus struct {
+type CommitStatus struct {
 	// Context 状态检查的上下文标识符。Status check context identifier.
 	Context string `json:"context"`
 	// CreatedAt 创建时间。Created at.
@@ -149,6 +134,21 @@ type GitInternalAppVcsServiceBffApiSceneReaction struct {
 	TopUsers []UserInfo `json:"top_users"`
 }
 
+type GitInternalDtoApiCommitStatus struct {
+	// Context 提交状态上下文标识符。Commit status context identifier.
+	Context string `json:"context"`
+	// CreatedAt 创建时间。Created at.
+	CreatedAt string `json:"created_at"`
+	// Description 提交状态描述信息。Commit status description.
+	Description string `json:"description"`
+	// State 提交状态。枚举值：`pending`,`success`,`failure`,`error`,`skipped`
+	State string `json:"state"`
+	// TargetUrl 提交状态详情链接。Commit status details link.
+	TargetUrl string `json:"target_url"`
+	// UpdatedAt 更新时间。Updated at.
+	UpdatedAt string `json:"updated_at"`
+}
+
 type MissionFilter struct {
 	// Field 属性名。Property name.
 	Field *string `json:"field,omitempty"`
@@ -166,8 +166,11 @@ type MissionFilterFrom struct {
 	Selectors []MissionFilter `json:"selectors,omitempty"`
 }
 
+// MissionMissionResourceDtoWebUserInfo 任务集资源中内嵌的用户精简信息。 Condensed user info embedded in mission resources.
 type MissionMissionResourceDtoWebUserInfo struct {
+	// Nickname 用户昵称。User nickname.
 	Nickname string `json:"nickname"`
+	// Username 用户名。Username.
 	Username string `json:"username"`
 }
 
@@ -180,9 +183,7 @@ type ArtifactTag struct {
 	Conan []CommonRegistryTag `json:"conan"`
 	// Docker Docker 制品标签列表。Docker tags.
 	Docker []ContainerTag `json:"docker"`
-	// Dockermodel Docker 模型制品标签列表。Docker model tags.
-	Dockermodel []DockerModelTag `json:"dockermodel"`
-	// Generic 通用制品标签列表。Generic tags.
+	// Generic Generic 通用制品标签列表。Generic tags.
 	Generic []CommonRegistryTag `json:"generic"`
 	// Helm Helm 制品标签列表。Helm tags.
 	Helm []ChartTag `json:"helm"`
@@ -192,10 +193,27 @@ type ArtifactTag struct {
 	Npm []CommonRegistryTag `json:"npm"`
 	// Nuget Nuget 制品标签列表。Nuget tags.
 	Nuget []CommonRegistryTag `json:"nuget"`
+	// Oci OCI 制品标签列表。OCI tags.
+	Oci []OCITag `json:"oci"`
 	// Ohpm Ohpm 制品标签列表。Ohpm tags.
 	Ohpm []CommonRegistryTag `json:"ohpm"`
 	// Package 制品标识。Artifact identifier.
 	Package string `json:"package"`
 	// Pypi Pypi 制品标签列表。Pypi tags.
 	Pypi []CommonRegistryTag `json:"pypi"`
+}
+
+type ResourceCommitStatus struct {
+	Context     string `json:"context"`
+	CreatedAt   string `json:"created_at"`
+	Description string `json:"description"`
+	State       string `json:"state"`
+	TargetUrl   string `json:"target_url"`
+	UpdatedAt   string `json:"updated_at"`
+}
+
+type ResourceCommitStatuses struct {
+	Sha      string                 `json:"sha"`
+	State    string                 `json:"state"`
+	Statuses []ResourceCommitStatus `json:"statuses"`
 }
