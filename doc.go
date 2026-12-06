@@ -41,9 +41,25 @@
 //     nil 不发送; 用 [Ptr] 构造.
 //   - 列表接口的 Options 内嵌 [ListOptions] 分页参数;
 //     用 [EachPage] 逐页遍历.
-//   - 非 2xx/3xx 返回 [*ErrorResponse], 内含 errcode/errmsg/errparam.
+//   - 非 2xx/3xx 返回 [*ErrorResponse], 内含 errcode/errmsg/errparam;
+//     404/401/403/429 也可用 errors.Is 判断 [ErrNotFound] 等哨兵错误.
 //   - 无 JSON schema 的下载接口只返回 *Response,
 //     响应体已缓冲: resp.Body 读一次, [Response.BodyBytes] 可多次取.
+//   - SSE 流式响应不整体缓冲: resp.Streaming() 为 true, 直接读 resp.Body
+//     (如 [ScanSSE]), 读完后由调用方 Close.
 //   - Issue/PR 路径参数 number 为 int, 但模型中 Number 字段为 string
 //     (CNB API 原样如此).
+//
+// # 韧性与可观测
+//
+// 可选的客户端能力, 全部保持零第三方依赖:
+//
+//	WithRetry        自动重试 (幂等判定 + 完整 Retry-After + 指数退避)
+//	WithBackoff      退避基数/上限/比例抖动
+//	WithMaxRetryAfter 服务端 Retry-After 采信上限
+//	WithRateLimit    客户端令牌桶限流
+//	WithMaxResponseBytes 单次响应缓冲上限 (超限返回 [ErrResponseTooLarge];
+//	                     错误响应也可用 errors.Is 判断)
+//	WithHooks        OnRequest/OnResponse/OnRetry 钩子, 接入日志/指标/追踪
+//	WithETagCache    GET 条件缓存 (304 透明重放, resp.CacheHit() 可观测)
 package cnb

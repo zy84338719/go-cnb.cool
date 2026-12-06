@@ -17,8 +17,16 @@ type Client struct {
 	UserAgent string
 	// Accept 为空时使用默认值 application/json.
 	Accept string
-	// retryMax 由 WithRetry 设置; 0 表示不重试.
-	retryMax int
+	// retry 保存重试策略 (见 retry.go); 由 WithRetry/WithBackoff/WithMaxRetryAfter 设置.
+	retry retryPolicy
+	// maxResponseBytes 由 WithMaxResponseBytes 设置; 0 表示不限制.
+	maxResponseBytes int64
+	// hooks 由 WithHooks 设置.
+	hooks *Hooks
+	// limiter 由 WithRateLimit 设置.
+	limiter *rateLimiter
+	// etagCache 由 WithETagCache 设置; nil 表示关闭条件缓存.
+	etagCache *etagCache
 
 	AI               *AIService
 	Activities       *ActivitiesService

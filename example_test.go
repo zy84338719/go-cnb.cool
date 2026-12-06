@@ -272,11 +272,20 @@ func ExampleContent_DecodedContent() {
 	fmt.Println(len(src))
 }
 
-// 自动重试.
+// 自动重试、限流与可观测钩子.
 func ExampleWithRetry() {
-	client, err := cnb.NewClient("your-access-token", cnb.WithRetry(3))
+	client, err := cnb.NewClient("your-access-token",
+		cnb.WithRetry(3),
+		cnb.WithRateLimit(10, 20), // 10 QPS, 突发 20 (每次 HTTP 尝试)
+		cnb.WithHooks(cnb.Hooks{
+			OnRetry: func(ctx context.Context, info cnb.RetryInfo) {
+				log.Printf("retry %s %s attempt=%d delay=%v status=%d",
+					info.Method, info.URL, info.Attempt, info.Delay, info.StatusCode)
+			},
+		}),
+	)
 	if err != nil {
 		log.Fatal(err)
 	}
-	_ = client // 429/502/503/504 自动重试; 网络错误仅 GET/HEAD 重试
+	_ = client // 429/502/503/504 全方法重试; 500/网络错误仅幂等方法重试
 }

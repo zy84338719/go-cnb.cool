@@ -578,11 +578,14 @@ func TestSleepBackoffNoOverflow(t *testing.T) {
 	c := &Client{}
 	ctx := context.Background()
 	for attempt := 1; attempt <= 80; attempt++ {
-		// 只验证计算逻辑: 用无 Retry-After 的 503 响应, ctx 立即取消以快速返回
-		resp := &Response{Response: &http.Response{StatusCode: 503, Header: http.Header{}}}
+		d := c.retry.delay(attempt)
+		if d <= 0 || d > 4*time.Second {
+			t.Fatalf("attempt=%d: delay %v 超出合理范围", attempt, d)
+		}
+		// ctx 立即取消: 只验证等待可被取消, 不真正睡
 		cancelCtx, cancel := context.WithCancel(ctx)
 		cancel()
-		if err := c.sleepBackoff(cancelCtx, resp, attempt); !errors.Is(err, context.Canceled) {
+		if err := sleepCtx(cancelCtx, d); !errors.Is(err, context.Canceled) {
 			t.Fatalf("attempt=%d: want ctx.Canceled, got %v", attempt, err)
 		}
 	}
