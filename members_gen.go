@@ -313,6 +313,58 @@ func (s *MembersService) ListMemberAccessLevelOfRepo(ctx context.Context, repo s
 	return out, resp, nil
 }
 
+// ListAllMembersByRoot 获取所有成员。Get all members.
+//
+// 访问令牌权限: group-manage:r
+//
+// CNB API: GET /{slug}/-/all-members
+func (s *MembersService) ListAllMembersByRoot(ctx context.Context, slug string, opts *ListAllMembersByRootOptions) ([]*Member4GetAllMembersByRoot, *Response, error) {
+	u := escapePath("/%s/-/all-members", slug)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*Member4GetAllMembersByRoot
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// ListAllOutsideCollaboratorsByRoot 获取外部贡献者列表。Get external contributors.
+//
+// 访问令牌权限: group-manage:r
+//
+// CNB API: GET /{slug}/-/all-outside-collaborators
+func (s *MembersService) ListAllOutsideCollaboratorsByRoot(ctx context.Context, slug string, opts *ListAllOutsideCollaboratorsByRootOptions) ([]*Member4GetAllMembersByRoot, *Response, error) {
+	u := escapePath("/%s/-/all-outside-collaborators", slug)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*Member4GetAllMembersByRoot
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // ListAllMembers 获取仓库有效成员列表。List repository active members.
 //
 // 访问令牌权限: repo-manage:r

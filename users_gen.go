@@ -111,6 +111,23 @@ func (s *UsersService) ListGPGKeys(ctx context.Context, opts *ListGPGKeysOptions
 	return &out, resp, nil
 }
 
+// IntrospectToken 查询当前访问令牌信息。Introspect current access token.
+//
+// CNB API: GET /user/token/introspect
+func (s *UsersService) IntrospectToken(ctx context.Context) (*TokenIntrospection, *Response, error) {
+	u := escapePath("/user/token/introspect")
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out TokenIntrospection
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &out, resp, nil
+}
+
 // GetUserInfoByName 获取用户详情。Get user details.
 //
 // 访问令牌权限: account-profile:r

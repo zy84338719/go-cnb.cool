@@ -12,7 +12,7 @@ import (
 // 访问令牌权限: account-engage:r
 //
 // CNB API: GET /user/repos
-func (s *RepositoriesService) GetRepos(ctx context.Context, opts *GetReposOptions) ([]*Repos4User, *Response, error) {
+func (s *RepositoriesService) GetRepos(ctx context.Context, opts *GetReposOptions) ([]*Repos4UserWithCount, *Response, error) {
 	u := escapePath("/user/repos")
 	if opts != nil {
 		var err error
@@ -25,7 +25,7 @@ func (s *RepositoriesService) GetRepos(ctx context.Context, opts *GetReposOption
 	if err != nil {
 		return nil, nil, err
 	}
-	var out []*Repos4User
+	var out []*Repos4UserWithCount
 	resp, err := s.client.Do(ctx, req, &out)
 	if err != nil {
 		return nil, resp, err
