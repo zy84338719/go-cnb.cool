@@ -329,18 +329,37 @@ func (s *GitService) DeleteCommitAsset(ctx context.Context, repo string, sha1 st
 	return s.client.Do(ctx, req, nil)
 }
 
+// PatchCommitAsset 更新提交附件。Update commit asset.
+//
+// 访问令牌权限: repo-code:rw
+//
+// CNB API: PATCH /{repo}/-/git/commit-assets/{sha1}/{asset_id}
+func (s *GitService) PatchCommitAsset(ctx context.Context, repo string, sha1 string, assetId string, body PatchCommitAssetForm) (*CommitAsset, *Response, error) {
+	u := escapePath("/%s/-/git/commit-assets/%s/%s", repo, sha1, assetId)
+	req, err := s.client.NewRequest(http.MethodPatch, u, body)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out CommitAsset
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &out, resp, nil
+}
+
 // GetCommitStatuses 查询提交状态检查。Get commit statuses.
 //
 // 访问令牌权限: repo-code:r
 //
 // CNB API: GET /{repo}/-/git/commit-statuses/{commitish}
-func (s *GitService) GetCommitStatuses(ctx context.Context, repo string, commitish string) ([]*CommitStatus, *Response, error) {
+func (s *GitService) GetCommitStatuses(ctx context.Context, repo string, commitish string) ([]*GitInternalDtoApiCommitStatus, *Response, error) {
 	u := escapePath("/%s/-/git/commit-statuses/%s", repo, commitish)
 	req, err := s.client.NewRequest(http.MethodGet, u, nil)
 	if err != nil {
 		return nil, nil, err
 	}
-	var out []*CommitStatus
+	var out []*GitInternalDtoApiCommitStatus
 	resp, err := s.client.Do(ctx, req, &out)
 	if err != nil {
 		return nil, resp, err

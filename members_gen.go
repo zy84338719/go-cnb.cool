@@ -146,6 +146,32 @@ func (s *MembersService) ListMemberAccessLevelOfGroup(ctx context.Context, group
 	return out, resp, nil
 }
 
+// GetMemberAccessLevelOfMission 获取任务集访问成员权限。Get mission access member permissions.
+//
+// 访问令牌权限: mission-manage:r
+//
+// CNB API: GET /{mission}/-/members/access-level
+func (s *MembersService) GetMemberAccessLevelOfMission(ctx context.Context, mission string, opts *GetMemberAccessLevelOfMissionOptions) (*MemberAccessLevelInSlugUnion, *Response, error) {
+	u := escapePath("/%s/-/members/access-level", mission)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out MemberAccessLevelInSlugUnion
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &out, resp, nil
+}
+
 // AddMembersOfMission 添加成员。Add members.
 //
 // 访问令牌权限: mission-manage:rw
@@ -160,6 +186,51 @@ func (s *MembersService) AddMembersOfMission(ctx context.Context, mission string
 	return s.client.Do(ctx, req, nil)
 }
 
+// ListMemberAccessLevelOfMission 获取任务集成员权限。Get mission member permission.
+//
+// 访问令牌权限: mission-manage:r
+//
+// CNB API: GET /{mission}/-/members/{username}/access-level
+func (s *MembersService) ListMemberAccessLevelOfMission(ctx context.Context, mission string, username string) ([]*MemberAccessLevel, *Response, error) {
+	u := escapePath("/%s/-/members/%s/access-level", mission, username)
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*MemberAccessLevel
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// GetMemberAccessLevelOfRegistry 获取制品库访问成员权限。Get registry access member permissions.
+//
+// 访问令牌权限: registry-manage:r
+//
+// CNB API: GET /{registry}/-/members/access-level
+func (s *MembersService) GetMemberAccessLevelOfRegistry(ctx context.Context, registry string, opts *GetMemberAccessLevelOfRegistryOptions) (*MemberAccessLevelInSlugUnion, *Response, error) {
+	u := escapePath("/%s/-/members/access-level", registry)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out MemberAccessLevelInSlugUnion
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &out, resp, nil
+}
+
 // AddMembersOfRegistry 添加成员。Add members.
 //
 // 访问令牌权限: registry-manage:rw
@@ -172,6 +243,25 @@ func (s *MembersService) AddMembersOfRegistry(ctx context.Context, registry stri
 		return nil, err
 	}
 	return s.client.Do(ctx, req, nil)
+}
+
+// ListMemberAccessLevelOfRegistry 获取制品库成员权限。Get registry member permission.
+//
+// 访问令牌权限: registry-manage:r
+//
+// CNB API: GET /{registry}/-/members/{username}/access-level
+func (s *MembersService) ListMemberAccessLevelOfRegistry(ctx context.Context, registry string, username string) ([]*MemberAccessLevel, *Response, error) {
+	u := escapePath("/%s/-/members/%s/access-level", registry, username)
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*MemberAccessLevel
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
 }
 
 // ListInheritMembersOfRepo 获取继承成员。List inherited members.
@@ -306,6 +396,58 @@ func (s *MembersService) ListMemberAccessLevelOfRepo(ctx context.Context, repo s
 		return nil, nil, err
 	}
 	var out []*MemberAccessLevel
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// ListAllMembersByRoot 获取所有成员。Get all members.
+//
+// 访问令牌权限: group-manage:r
+//
+// CNB API: GET /{slug}/-/all-members
+func (s *MembersService) ListAllMembersByRoot(ctx context.Context, slug string, opts *ListAllMembersByRootOptions) ([]*Member4GetAllMembersByRoot, *Response, error) {
+	u := escapePath("/%s/-/all-members", slug)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*Member4GetAllMembersByRoot
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// ListAllOutsideCollaboratorsByRoot 获取外部贡献者列表。Get external contributors.
+//
+// 访问令牌权限: group-manage:r
+//
+// CNB API: GET /{slug}/-/all-outside-collaborators
+func (s *MembersService) ListAllOutsideCollaboratorsByRoot(ctx context.Context, slug string, opts *ListAllOutsideCollaboratorsByRootOptions) ([]*Member4GetAllMembersByRoot, *Response, error) {
+	u := escapePath("/%s/-/all-outside-collaborators", slug)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*Member4GetAllMembersByRoot
 	resp, err := s.client.Do(ctx, req, &out)
 	if err != nil {
 		return nil, resp, err

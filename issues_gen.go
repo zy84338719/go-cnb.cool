@@ -163,6 +163,32 @@ func (s *IssuesService) PostIssueImageAssetUploadURL(ctx context.Context, repo s
 	return &out, resp, nil
 }
 
+// GetIssuesInBatch 批量查询 Issue。Batch get issues.
+//
+// 访问令牌权限: repo-issue:r
+//
+// CNB API: GET /{repo}/-/issues/batch
+func (s *IssuesService) GetIssuesInBatch(ctx context.Context, repo string, opts *GetIssuesInBatchOptions) ([]*Issue, *Response, error) {
+	u := escapePath("/%s/-/issues/batch", repo)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*Issue
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
 // GetIssue 获取 Issue。Get issue.
 //
 // 访问令牌权限: repo-issue:r
@@ -559,8 +585,15 @@ func (s *IssuesService) DeleteIssueLabel(ctx context.Context, repo string, numbe
 // 访问令牌权限: repo-issue:r
 //
 // CNB API: GET /{repo}/-/issues/{number}/property
-func (s *IssuesService) GetIssueProperties(ctx context.Context, repo string, number int) ([]*IssueProperty, *Response, error) {
+func (s *IssuesService) GetIssueProperties(ctx context.Context, repo string, number int, opts *GetIssuePropertiesOptions) ([]*IssueProperty, *Response, error) {
 	u := escapePath("/%s/-/issues/%d/property", repo, number)
+	if opts != nil {
+		var err error
+		u, err = addQuery(u, opts)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
 	req, err := s.client.NewRequest(http.MethodGet, u, nil)
 	if err != nil {
 		return nil, nil, err
@@ -585,6 +618,44 @@ func (s *IssuesService) UpdateIssueProperties(ctx context.Context, repo string, 
 		return nil, nil, err
 	}
 	var out IssuePropertyUpdateResult
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &out, resp, nil
+}
+
+// ListIssueRevisions 查询 Issue 内容修订历史。List issue revisions.
+//
+// 访问令牌权限: repo-issue:r
+//
+// CNB API: GET /{repo}/-/issues/{number}/revisions
+func (s *IssuesService) ListIssueRevisions(ctx context.Context, repo string, number int) ([]*BodyRevision, *Response, error) {
+	u := escapePath("/%s/-/issues/%d/revisions", repo, number)
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out []*BodyRevision
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return out, resp, nil
+}
+
+// GetIssueRevision 获取 Issue 内容修订详情。Get issue revision details.
+//
+// 访问令牌权限: repo-issue:r
+//
+// CNB API: GET /{repo}/-/issues/{number}/revisions/{revision_id}
+func (s *IssuesService) GetIssueRevision(ctx context.Context, repo string, number int, revisionId string) (*BodyRevisionDetail, *Response, error) {
+	u := escapePath("/%s/-/issues/%d/revisions/%s", repo, number, revisionId)
+	req, err := s.client.NewRequest(http.MethodGet, u, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out BodyRevisionDetail
 	resp, err := s.client.Do(ctx, req, &out)
 	if err != nil {
 		return nil, resp, err

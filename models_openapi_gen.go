@@ -30,6 +30,16 @@ type IssuePropertiesForm struct {
 	Properties []PropertyForm `json:"properties,omitempty"`
 }
 
+type PatchCommitAssetForm struct {
+	// Ttl 附件保留天数，0 表示永久，最大 180 天。Attachment retention days, 0 means permanent, max 180 days.
+	Ttl *int `json:"ttl,omitempty"`
+}
+
+type PatchReleaseAssetForm struct {
+	// Ttl 附件保留天数，0 表示永久，最大 180 天。Attachment retention days, 0 means permanent, max 180 days.
+	Ttl *int `json:"ttl,omitempty"`
+}
+
 type PatchReleaseForm struct {
 	// Body 版本描述。Release description.
 	Body *string `json:"body,omitempty"`
