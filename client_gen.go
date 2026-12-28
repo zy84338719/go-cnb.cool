@@ -32,6 +32,7 @@ type Client struct {
 	Activities       *ActivitiesService
 	ArtifactSecurity *ArtifactSecurityService
 	Assets           *AssetsService
+	Authentication   *AuthenticationService
 	Badge            *BadgeService
 	Build            *BuildService
 	Charge           *ChargeService
@@ -53,6 +54,7 @@ type Client struct {
 	RepoContributor  *RepoContributorService
 	Labels           *RepoLabelsService
 	Repositories     *RepositoriesService
+	Runners          *RunnersService
 	Search           *SearchService
 	Security         *SecurityService
 	Starring         *StarringService
@@ -78,6 +80,11 @@ type ArtifactSecurityService struct {
 
 // AssetsService 封装 Assets 分类的 CNB API.
 type AssetsService struct {
+	client *Client
+}
+
+// AuthenticationService 封装 Authentication 分类的 CNB API.
+type AuthenticationService struct {
 	client *Client
 }
 
@@ -186,6 +193,11 @@ type RepositoriesService struct {
 	client *Client
 }
 
+// RunnersService 封装 Runners 分类的 CNB API.
+type RunnersService struct {
+	client *Client
+}
+
 // SearchService 封装 Search 分类的 CNB API.
 type SearchService struct {
 	client *Client
@@ -222,6 +234,7 @@ func (c *Client) initServices() {
 	c.Activities = &ActivitiesService{client: c}
 	c.ArtifactSecurity = &ArtifactSecurityService{client: c}
 	c.Assets = &AssetsService{client: c}
+	c.Authentication = &AuthenticationService{client: c}
 	c.Badge = &BadgeService{client: c}
 	c.Build = &BuildService{client: c}
 	c.Charge = &ChargeService{client: c}
@@ -243,6 +256,7 @@ func (c *Client) initServices() {
 	c.RepoContributor = &RepoContributorService{client: c}
 	c.Labels = &RepoLabelsService{client: c}
 	c.Repositories = &RepositoriesService{client: c}
+	c.Runners = &RunnersService{client: c}
 	c.Search = &SearchService{client: c}
 	c.Security = &SecurityService{client: c}
 	c.Starring = &StarringService{client: c}

@@ -244,3 +244,22 @@ func (s *ReleasesService) DeleteReleaseAsset(ctx context.Context, repo string, r
 	}
 	return s.client.Do(ctx, req, nil)
 }
+
+// PatchReleaseAsset 更新版本附件。Update release asset.
+//
+// 访问令牌权限: repo-release:rw
+//
+// CNB API: PATCH /{repo}/-/releases/{release_id}/assets/{asset_id}
+func (s *ReleasesService) PatchReleaseAsset(ctx context.Context, repo string, releaseId string, assetId string, body PatchReleaseAssetForm) (*ReleaseAsset, *Response, error) {
+	u := escapePath("/%s/-/releases/%s/assets/%s", repo, releaseId, assetId)
+	req, err := s.client.NewRequest(http.MethodPatch, u, body)
+	if err != nil {
+		return nil, nil, err
+	}
+	var out ReleaseAsset
+	resp, err := s.client.Do(ctx, req, &out)
+	if err != nil {
+		return nil, resp, err
+	}
+	return &out, resp, nil
+}
